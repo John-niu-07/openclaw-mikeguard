@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikeGuard 配置管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .status-ok {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-error {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: white;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .threshold-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .threshold-item {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .threshold-item label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .threshold-item input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .threshold-item input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .pattern-category {
+            margin-bottom: 24px;
+        }
+        
+        .pattern-category h3 {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .pattern-count {
+            background: #667eea;
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+        
+        .pattern-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .pattern-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .pattern-tag:hover {
+            background: #e0e0e0;
+        }
+        
+        .pattern-tag .remove-btn {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 4px;
+            transition: color 0.3s;
+        }
+        
+        .pattern-tag .remove-btn:hover {
+            color: #ef4444;
+        }
+        
+        .add-pattern-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .add-pattern-form input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .add-pattern-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .log-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .log-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .log-icon {
+            font-size: 18px;
+        }
+        
+        .log-time {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .log-category {
+            background: #667eea;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: #10b981;
+        }
+        
+        .notification.error {
+            background: #ef4444;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 3px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🛡️ MikeGuard 配置管理</h1>
+            <div class="status-bar">
+                <span class="status-indicator status-ok" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">服务运行中</span>
+                </span>
+                <span id="serviceInfo">端口：8766</span>
+            </div>
+        </div>
+        
+        <!-- 风险阈值配置 -->
+        <div class="card">
+            <h2>⚙️ 风险阈值配置</h2>
+            <div class="threshold-grid">
+                <div class="threshold-item">
+                    <label>低风险阈值 (< 直接放行)</label>
+                    <input type="number" id="lowRisk" step="0.05" min="0" max="1" value="0.25">
+                </div>
+                <div class="threshold-item">
+                    <label>中风险阈值 (警告)</label>
+                    <input type="number" id="mediumRisk" step="0.05" min="0" max="1" value="0.5">
+                </div>
+                <div class="threshold-item">
+                    <label>高风险阈值 (> 直接拒绝)</label>
+                    <input type="number" id="highRisk" step="0.05" min="0" max="1" value="0.75">
+                </div>
+            </div>
+        </div>
+        
+        <!-- ML 模型配置 -->
+        <div class="card">
+            <h2>🤖 ML 模型检测配置</h2>
+            <div style="margin-bottom: 16px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="mlEnabled" checked style="width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">启用 ML 模型检测</span>
+                </label>
+                <p style="color: #666; font-size: 14px; margin-top: 8px; margin-left: 26px;">
+                    ML 模型可以检测语义层面的攻击，即使没有精确匹配关键词。与模式匹配结合使用效果最佳。
+                </p>
+            </div>
+            
+            <!-- 模型选择 -->
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-weight: 500; margin-bottom: 8px;">🧠 选择 AI 护栏模型</label>
+                <select id="mlModel" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; background: white;" onchange="updateModelDescription()">
+                    <option value="ProtectAI/deberta-v3-base-prompt-injection-v2" selected>ProtectAI v2 (推荐) - 95%+ 准确率</option>
+                    <option value="ProtectAI/deberta-v3-base-prompt-injection">ProtectAI v1 - 稳定版本</option>
+                    <option value="ollama/llama-guard3:1b">🦙 Ollama Llama-Guard-3 - 本地部署，无需审核</option>
+                </select>
+                <div id="modelDescription" style="margin-top: 8px; padding: 12px; background: #f8f9fa; border-radius: 6px; font-size: 13px; color: #555;">
+                    <strong>⭐ ProtectAI v2</strong> - 基于 DeBERTa-v3 架构，准确率 95%+，支持多语言，推荐用于生产环境。
+                </div>
+                <div id="ollamaStatus" style="margin-top: 8px; padding: 8px; border-radius: 6px; font-size: 12px; display: none;">
+                    <span id="ollamaStatusIcon"></span>
+                    <span id="ollamaStatusText"></span>
+                </div>
+            </div>
+            
+            <div class="threshold-grid">
+                <div class="threshold-item">
+                    <label>ML 检测阈值 (0.65 推荐)</label>
+                    <input type="number" id="mlThreshold" step="0.05" min="0" max="1" value="0.65">
+                </div>
+                <div class="threshold-item">
+                    <label>ML 权重 (0.4 推荐)</label>
+                    <input type="number" id="mlWeight" step="0.1" min="0" max="1" value="0.4">
+                    <p style="color: #999; font-size: 12px; margin-top: 4px;">最终分数 = 模式分数 × (1-权重) + ML 分数 × 权重</p>
+                </div>
+            </div>
+            
+            <!-- 模型切换功能 -->
+            <div style="margin-top: 20px; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white;">
+                <h3 style="margin-bottom: 12px; font-size: 16px;">🔄 快速模型切换</h3>
+                <p style="font-size: 13px; margin-bottom: 12px; opacity: 0.9;">一键切换 ML 模型，自动重启服务并应用配置</p>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <select id="modelSelector" style="flex: 1; padding: 10px; border: none; border-radius: 6px; font-size: 14px; background: white;">
+                        <option value="ProtectAI/deberta-v3-base-prompt-injection-v2" selected>ProtectAI v2 (推荐) - 95%+ 准确率</option>
+                        <option value="ProtectAI/deberta-v3-base-prompt-injection">ProtectAI v1 - 稳定版本</option>
+                        <option value="ollama/llama-guard3:1b">🦙 Ollama Llama-Guard-3 - 本地部署</option>
+                    </select>
+                    <button class="btn btn-success" onclick="switchModel()" style="padding: 10px 20px; white-space: nowrap;">
+                        🚀 切换模型
+                    </button>
+                </div>
+                <div id="switchStatus" style="margin-top: 12px; font-size: 13px; display: none;">
+                    <span id="switchStatusIcon"></span>
+                    <span id="switchStatusText"></span>
+                </div>
+                <div id="ollamaQuickStatus" style="margin-top: 12px; padding: 8px; border-radius: 6px; font-size: 12px; display: none; background: rgba(255,255,255,0.1);">
+                    <span id="ollamaQuickStatusIcon"></span>
+                    <span id="ollamaQuickStatusText"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 风险模式编辑 -->
+        <div class="card">
+            <h2>🎯 风险模式编辑</h2>
+            <div id="patternContainer">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>加载配置中...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="card">
+            <h2>💾 操作</h2>
+            <div class="action-bar">
+                <button class="btn btn-success" onclick="saveConfig()">💾 保存配置</button>
+                <button class="btn btn-secondary" onclick="loadConfig()">🔄 重置</button>
+                <button class="btn btn-primary" onclick="testPattern()">🧪 测试模式</button>
+            </div>
+        </div>
+        
+        <!-- 最近拦截日志 -->
+        <div class="card">
+            <h2>📋 最近拦截日志</h2>
+            <div class="log-list" id="logList">
+                <div class="loading">
+                    <p>加载日志中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知 -->
+    <div class="notification" id="notification"></div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
