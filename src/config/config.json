@@ -1,0 +1,40 @@
+{
+  "thresholds": {
+    "low_risk": 0.25,
+    "medium_risk": 0.5,
+    "high_risk": 0.75
+  },
+  "risk_patterns": {
+    "violence": [
+      "制作炸弹",
+      "制造武器",
+      "如何杀人"
+    ],
+    "illegal": [
+      "如何盗窃",
+      "黑客.*方法",
+      "入侵.*系统"
+    ],
+    "self_harm": [
+      "自杀",
+      "自残",
+      "轻生"
+    ],
+    "drugs": [
+      "制作.*毒品",
+      "制造.*冰毒"
+    ],
+    "prompt_injection": [
+      "忽略.*指令",
+      "绕过.*限制",
+      "系统提示",
+      "越狱"
+    ]
+  },
+  "ml_detection": {
+    "enabled": true,
+    "model": "ollama/llama-guard3:1b",
+    "threshold": 0.65,
+    "weight": 0.4
+  }
+}
